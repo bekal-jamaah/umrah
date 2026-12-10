@@ -1,6 +1,6 @@
 // Service worker: halaman (HTML) network-first dengan cadangan cache; berkas lain cache-first.
 // Naikkan nomor VERSI setiap kali index.html diganti.
-const VERSI = 'doa-umrah-v1.9.1';
+const VERSI = 'doa-umrah-v1.9.2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
