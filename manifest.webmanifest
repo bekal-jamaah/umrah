@@ -1,0 +1,16 @@
+{
+  "name": "Panduan Doa dan Dzikir Shahih Selama Umrah",
+  "short_name": "Doa Umrah",
+  "description": "Panduan doa, dzikir, dan manasik umrah untuk keluarga, dengan dalil dan sumber.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F4EE",
+  "theme_color": "#0F5C4A",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
