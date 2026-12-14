@@ -197,12 +197,6 @@ html[data-ts="1"] #app{zoom:1.15}html[data-ts="2"] #app{zoom:1.3}
 html[data-ts="1"] button{min-height:48px!important}html[data-ts="2"] button{min-height:56px!important}
 .tsc{display:flex;gap:8px}.tsc button{flex:1;min-height:56px;font-size:16px;font-weight:600}
 .tsc button.on,.tools button.on{background:var(--brand);color:var(--onb);border-color:var(--brand)}
-body.baca .nav{display:none}body.baca .wrap{padding-bottom:120px}
-.bct{display:flex;justify-content:space-between;align-items:center;gap:8px}.bct button{min-height:56px;font-size:16px}
-.bc .ar{font-size:var(--afs,36px);line-height:2.2;margin:10px 0}.bc .tr{font-size:18px}.bc .lat{font-size:17px}
-.bcc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.bcc button{min-height:52px;font-size:16px}
-.bcn{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:30}
-.bcn button{flex:1;min-height:60px;font-size:18px;font-weight:700}
 #upd{position:fixed;left:8px;right:8px;top:8px;z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0F3D2E;color:#fff;border-radius:12px;padding:10px 12px;font-size:15px}
 #upd button{min-height:44px;background:#fff;color:#0F3D2E;border:0;font-weight:700}
 
@@ -288,8 +282,10 @@ const byId=Object.fromEntries(DOA.map((d,i)=>[d.id,Object.assign(d,{idx:i})]));
 const catOf=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const CORE=CATS.filter(c=>c.id!=='madinah');
 const FAMF=[['hotel','Nama hotel'],['alamat','Alamat hotel'],['kamar','Nomor kamar'],['pembimbing','Nama pembimbing / ketua rombongan'],['kpemb','Nomor pembimbing'],['kkel','Nomor kontak anggota keluarga'],['kumpul','Titik berkumpul bila terpisah'],['darurat','Kontak darurat']];
-function blank(){return {fav:{},nt:{},done:{},read:{},fam:{},lat:1,tr:1,afs:30,fh:0,jc:{},ts:0,wl:0};}
+function blank(){return {fav:{},nt:{},done:{},read:{},fam:{},afs:30,fh:0,jc:{},ts:0};}
 let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){S=blank();}
+// v1.13.0: Arab, Latin, terjemah selalu tampil. Pilihan lama (lat, tr, wl) dibuang sekali agar semua mulai dari tampilan lengkap.
+['lat','tr','wl'].forEach(k=>{delete S[k];});
 ['fav','nt','done','read','fam'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});
 function applyTs(){document.documentElement.dataset.ts=String(S.ts||0);}
 applyTs();
@@ -369,9 +365,8 @@ function viewDoa(id){
  <div class="row" style="margin:6px 0 8px;flex-wrap:wrap">${pill(d.status,d)}${d.rw?`<span class="chk">${esc(d.rw)}</span>`:''}</div>
  <div class="ctx"><b>Kapan:</b> ${esc(d.kapan)}<br><b>Di mana:</b> ${esc(d.tempat)}</div>`;
  if(d.langkah)h+=`<div class="card" style="margin-top:10px"><b>Urutan</b>${steps(d.langkah)}</div>`;
- h+=`<div class="tools" style="margin:10px 0"><button class="${S.tr?'on':''}" onclick="tg('tr')">Terjemah</button><button class="${S.lat?'on':''}" onclick="tg('lat')">Latin</button><button onclick="fs(-2)" aria-label="Perkecil huruf Arab">A−</button><button onclick="fs(2)" aria-label="Perbesar huruf Arab">A+</button></div>
- <button class="primary" style="width:100%;margin-bottom:10px;min-height:52px" onclick="go('baca/${d.id}')">Mode baca layar penuh</button>
- <div class="arbox"><div class="ar" style="--afs:${S.afs}px">${d.ar}</div>${S.tr?`<p class="tr">${esc(d.tr)}</p>`:''}${S.lat?`<p class="lat">${esc(d.lat)}</p>`:''}</div>
+ h+=`<div class="tools" style="margin:10px 0"><button onclick="fs(-2)" aria-label="Perkecil huruf Arab">A−</button><button onclick="fs(2)" aria-label="Perbesar huruf Arab">A+</button></div>
+ <div class="arbox"><div class="ar" style="--afs:${S.afs}px">${d.ar}</div><p class="tr">${esc(d.tr)}</p><p class="lat">${esc(d.lat)}</p></div>
  <div class="pn"><button onclick="salin('${d.id}','ar')">Salin teks Arab</button><button onclick="salin('${d.id}','tr')">Salin terjemah</button></div>`;
  if(d.status==='atsar')h+=`<div class="warn" style="margin-top:10px"><b>Perhatian:</b> ini ucapan sahabat, bukan sabda Nabi ﷺ. Boleh dibaca, jangan dinisbatkan kepada Nabi.</div>`;
  if(d.catatan)h+=`<div class="ctx" style="margin-top:10px"><b>Catatan:</b> ${esc(d.catatan)}</div>`;
@@ -383,23 +378,6 @@ function viewDoa(id){
  <div class="pn"><button ${prev?`onclick="go('doa/${prev.id}')"`:'disabled'}>‹ Sebelumnya${nbl(prev,d)}</button><button ${next?`onclick="go('doa/${next.id}')"`:'disabled'}>Berikutnya ›${nbl(next,d)}</button></div>`;
  return h;
 }
-function viewBaca(id){
- const d=byId[id];if(!d)return viewBeranda();
- const list=inCat(d.cat),pos=list.indexOf(d);
- const {prev,next}=nbr(d);
- return `<div class="bc"><div class="bct"><button onclick="go('doa/${d.id}')" aria-label="Tutup mode baca">✕ Tutup</button><span class="muted">${pos+1} dari ${list.length} · ${esc(catOf[d.cat].t)}</span></div>
- <h1 style="font-size:18px;margin:6px 0">${esc(d.title)}</h1>
- <div class="ar" style="--afs:${S.afs}px">${d.ar}</div>${S.tr?`<p class="tr">${esc(d.tr)}</p>`:''}${S.lat?`<p class="lat">${esc(d.lat)}</p>`:''}
- ${d.status==='atsar'?'<div class="warn" style="margin-top:10px"><b>Perhatian:</b> ini ucapan sahabat, bukan sabda Nabi ﷺ.</div>':''}
- <div class="tools bcc"><button onclick="fs(-2)" aria-label="Perkecil huruf Arab">A−</button><button onclick="fs(2)" aria-label="Perbesar huruf Arab">A+</button><button class="${S.tr?'on':''}" onclick="tg('tr')">Terjemah</button><button class="${S.lat?'on':''}" onclick="tg('lat')">Latin</button><button class="${S.wl?'on':''}" onclick="toggleWake()">Layar menyala</button></div>
- <p class="muted" style="margin:6px 0 0">Sumber dan keabsahan ada di halaman bacaan (tombol Tutup).</p></div>
- <div class="bcn"><button ${prev?`onclick="go('baca/${prev.id}')"`:'disabled'}>‹ Sebelumnya${nbl(prev,d)}</button><button ${next?`onclick="go('baca/${next.id}')"`:'disabled'}>Berikutnya ›${nbl(next,d)}</button></div>`;
-}
-let _wl=null;
-async function wakeOn(){try{if(S.wl&&'wakeLock' in navigator&&!_wl){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null;});}}catch(e){}}
-function wakeOff(){try{if(_wl){_wl.release();_wl=null;}}catch(e){}}
-function toggleWake(){S.wl=S.wl?0:1;save();if(S.wl){if(!('wakeLock' in navigator))toast('Perangkat ini tidak mendukung layar tetap menyala.');else toast('Layar akan tetap menyala selama mode baca. Ini menambah pemakaian baterai.');}else wakeOff();render();}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#baca'))wakeOn();});
 const APP_URL='https://bekal-jamaah.github.io/umrah/';
 function bagikan(){
  const text='Panduan Doa dan Dzikir Shahih Selama Umrah. Gratis, bisa dipakai tanpa internet.';
@@ -568,12 +546,10 @@ function go(h){location.hash=h;}
 function render(){
  const h=(location.hash||'#beranda').slice(1);const [a,b]=h.split('/');
  let html;
- if(a==='tahap')html=viewTahap(b);else if(a==='doa')html=viewDoa(b);else if(a==='baca')html=viewBaca(b);else if(a==='cari')html=viewCari();else if(a==='tandai')html=viewTandai();
+ if(a==='tahap')html=viewTahap(b);else if(a==='doa')html=viewDoa(b);else if(a==='cari')html=viewCari();else if(a==='tandai')html=viewTandai();
  else if(a==='keluarga')html=viewKeluarga();else if(a==='tips')html=viewTips();else if(a==='kesalahan')html=viewKesalahan();else if(a==='renungan')html=viewRenungan();else if(a==='jadwal')html=viewJadwal();else if(a==='info')html=viewInfo();else html=viewBeranda();
  $('#app').innerHTML=html;
- document.body.classList.toggle('baca',a==='baca');
- if(a==='baca')wakeOn();else wakeOff();
- const on=(['tahap','doa','baca','tips','jadwal','kesalahan','renungan'].includes(a)||!a)?'beranda':a;
+ const on=(['tahap','doa','tips','jadwal','kesalahan','renungan'].includes(a)||!a)?'beranda':a;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.go===on));
  if(a==='cari')doCari();
  if(a==='info')offStatus();
