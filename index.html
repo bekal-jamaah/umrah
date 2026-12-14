@@ -307,16 +307,16 @@ function viewBeranda(){
  const nx=nextCat();
  let h=`<h1 style="text-align:center;margin:4px 0 2px">${esc(TITLE)}</h1><p class="muted" style="text-align:center;margin-bottom:12px">untuk Keluarga</p>
  ${rombonganCard()}
- <div class="hero"><p class="hk" style="font-size:15px;font-weight:600;color:#fff;opacity:1">Bismillah, mari berumrah</p>
+ ${jadwalCard()}
+ ${famQuick()}
+ <button class="primary" style="width:100%;margin-top:12px;min-height:50px;font-size:16px" onclick="lanjut()">${nx?(dn?'Lanjutkan panduan: ':'Mulai panduan: ')+esc(nx.t):'Semua tahap selesai. Buka tahap pertama'}</button>
+ <div class="card hc hc-p" style="margin-top:12px;padding:10px 14px"><div class="row" style="justify-content:space-between"><span>Tahapan selesai</span><b>${dn} / ${CORE.length}</b></div>${bar(dn,CORE.length)}
+ <div class="row" style="justify-content:space-between;margin-top:8px"><span>Bacaan sudah dibaca</span><b>${rd} / ${DOA.length}</b></div>${bar(rd,DOA.length)}
+ <p class="muted" style="margin-top:6px;font-size:12.5px">Penanda ini hanya pengingat, bukan penentu sah atau tidaknya ibadah.</p></div>
+ <div class="hero" style="margin-top:12px"><p class="hk" style="font-size:15px;font-weight:600;color:#fff;opacity:1">Bismillah, mari berumrah</p>
  <p class="hk">Panduan doa, dzikir, dan manasik sesuai tuntunan yang memiliki dasar dalil.</p>
  <p class="har">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p>
  <p class="hk">${DOA.length} bacaan dalam ${CORE.length} tahapan utama umrah, dilengkapi panduan kunjungan Madinah.</p></div>
- <button class="primary" style="width:100%;margin-top:12px;min-height:50px;font-size:16px" onclick="lanjut()">${nx?(dn?'Lanjutkan panduan: ':'Mulai panduan: ')+esc(nx.t):'Semua tahap selesai. Buka tahap pertama'}</button>
- <div class="card hc hc-p" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span>Tahapan selesai</span><b>${dn} / ${CORE.length}</b></div>${bar(dn,CORE.length)}
- <div class="row" style="justify-content:space-between;margin-top:10px"><span>Bacaan sudah dibaca atau dipelajari</span><b>${rd} / ${DOA.length}</b></div>${bar(rd,DOA.length)}
- <p class="muted" style="margin-top:8px">Dua hitungan terpisah: menyelesaikan ibadah tidak sama dengan sudah membaca bacaannya. Penanda ini hanya alat bantu ingatan, bukan penentu sah atau tidaknya ibadah.</p></div>
- ${jadwalCard()}
- ${famQuick()}
  
  <h2>Tahap umrah</h2>`;
  const node=(c,i,last)=>{const n=inCat(c.id).length;const dn=!!S.done[c.id];const nw=nx&&c.id===nx.id;
